@@ -29,7 +29,6 @@ type contextIDer interface{ ContextID() uint32 }
 // reach the stream again.
 func TestHttpContextID(t *testing.T) {
 	seen := map[string]uint32{}
-	var target uint32
 	vm := NewCommonVmCtx[struct{}](
 		"context-id-test",
 		ProcessRequestHeaders(func(ctx HttpContext, _ struct{}) types.Action {
@@ -54,8 +53,7 @@ func TestHttpContextID(t *testing.T) {
 	require.Equal(t, idB, seen["/b"])
 
 	// From outside any stream callback, the id selects that stream.
-	target = seen["/b"]
-	require.NoError(t, proxywasm.SetEffectiveContext(target))
+	require.NoError(t, proxywasm.SetEffectiveContext(seen["/b"]))
 	path, err := proxywasm.GetHttpRequestHeader(":path")
 	require.NoError(t, err)
 	require.Equal(t, "/b", path)
