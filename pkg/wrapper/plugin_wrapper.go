@@ -808,6 +808,25 @@ type CommonHttpCtx[PluginConfig any] struct {
 	responseContentEncoding string
 }
 
+// ContextID returns the host's id for this HTTP stream, the one passed to
+// NewHttpContext.
+//
+// It lets a plugin act on a stream from outside that stream's own callbacks:
+// a tick registered with RegisterTickFunc can call
+// proxywasm.SetEffectiveContext(id) and then use the usual hostcalls on that
+// stream, e.g. to end a response whose upstream has stopped sending.
+//
+// The method is not part of HttpContext, so that existing implementations of
+// that interface (test fakes in particular) keep compiling. Reach it through a
+// type assertion:
+//
+//	if c, ok := ctx.(interface{ ContextID() uint32 }); ok {
+//		id := c.ContextID()
+//	}
+func (ctx *CommonHttpCtx[PluginConfig]) ContextID() uint32 {
+	return ctx.contextID
+}
+
 func (ctx *CommonHttpCtx[PluginConfig]) GetExecutionPhase() iface.HTTPExecutionPhase {
 	return ctx.executionPhase
 }
